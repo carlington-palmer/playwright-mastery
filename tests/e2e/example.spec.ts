@@ -5,6 +5,7 @@ import { test, expect } from '../../src/fixtures/test-fixtures'
 // https://the-internet.herokuapp.com/
 // https://opensource-demo.orangehrmlive.com/web/index.php/auth/login  //use this for extensive testing 
 
+// testing ci
 test("opens a web page", async ({ todoPage, page }) => {
     await expect(page).toHaveURL(/.*todomvc/)
 })
