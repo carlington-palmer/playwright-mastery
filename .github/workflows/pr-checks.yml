@@ -1,0 +1,65 @@
+name: PR checks
+
+# Level 4, workflow 1 of 3.
+# Design goal: under 5 minutes, blocking. Smoke only — the full suite
+# runs in full-suite.yml. If this creeps past 5 min, cut scope, don't
+# raise the timeout.
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true   # new push kills the stale run — saves runner minutes
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      # add ESLint here once configured: npx eslint .
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: quality            # don't burn browser minutes on code that doesn't compile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Cache browsers keyed on Playwright version — reinstalling them
+      # every run is the most common wasted minute in QA pipelines
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.pw.outputs.version }}
+      - run: npx playwright install --with-deps chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+      - run: npx playwright install-deps chromium
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+
+      - name: Run smoke tests
+        run: npx playwright test --grep @smoke --project=chromium
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-report
+          path: blob-report/
+          retention-days: 7
