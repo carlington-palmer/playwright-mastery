@@ -1,7 +1,6 @@
 import { test, expect } from '../../src/fixtures/test-fixtures'
 
 
-// await page.goto('https://demo.playwright.dev/todomvc/#/');
 // https://the-internet.herokuapp.com/
 // https://opensource-demo.orangehrmlive.com/web/index.php/auth/login  //use this for extensive testing 
 
