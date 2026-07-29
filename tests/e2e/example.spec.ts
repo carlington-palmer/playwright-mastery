@@ -158,3 +158,16 @@ test('Clear complete button to be hidden if a task is delete by pressing x', asy
 
     await todoPage.assertClearCompleteButtonHidden()
 })
+
+
+test('Clear complete button to be hidden if a task is delete by pressing x 2 - test ', async ({ todoPage }) => {
+    await todoPage.addTodo('Buy wine')
+    await todoPage.toggleTodo("Buy wine")
+
+    await todoPage.clickLink('Completed')
+
+    await todoPage.assertListCount(1)
+    await todoPage.deleteTodoItem('Buy wine')
+
+    await todoPage.assertClearCompleteButtonHidden()
+})
