@@ -1,10 +1,10 @@
 import { test, expect } from '../../src/fixtures/test-fixtures'
 
 
-// await page.goto('https://demo.playwright.dev/todomvc/#/');
 // https://the-internet.herokuapp.com/
 // https://opensource-demo.orangehrmlive.com/web/index.php/auth/login  //use this for extensive testing 
 
+// testing ci
 test("opens a web page", async ({ todoPage, page }) => {
     await expect(page).toHaveURL(/.*todomvc/)
 })
@@ -109,7 +109,7 @@ test("adding and removing item with same name", async ({ todoPage }) => {
     await todoPage.assertItemLeft(1)
 })
 
-test("All: shows all items including complete items", async ({ todoPage }) => {
+test("All: shows all items including complete items @smoke", async ({ todoPage }) => {
     await todoPage.addTodo('test')
     await todoPage.addTodo('test2')
     await todoPage.addTodo('test3')
@@ -139,7 +139,7 @@ test("Active only shows active items  @active", async ({ todoPage }) => {
     await todoPage.assertItemLeft(2)
 })
 
-test('Clear complete button to be hidden if not complete task', async ({ todoPage }) => {
+test('Clear complete button to be hidden if not complete task @smoke', async ({ todoPage }) => {
     await todoPage.addTodo('Buy wine')
     await todoPage.addTodo('Buy bread')
     await todoPage.addTodo('Buy milk')
@@ -147,7 +147,7 @@ test('Clear complete button to be hidden if not complete task', async ({ todoPag
     await todoPage.assertClearCompleteButtonHidden()
 })
 
-test('Clear complete button to be hidden if a task is delete by pressing x', async ({ todoPage }) => {
+test('Clear complete button to be hidden if a task is delete by pressing x @smoke', async ({ todoPage }) => {
     await todoPage.addTodo('Buy wine')
     await todoPage.toggleTodo("Buy wine")
 
